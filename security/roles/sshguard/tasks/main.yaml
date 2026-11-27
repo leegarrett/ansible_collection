@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install sshguard
+  become: true
+  ansible.builtin.apt:
+    name:
+      - sshguard
+  register: _sshguard_apt
+
+- name: Template sshguard config
+  become: true
+  ansible.builtin.template:
+    src: etc/sshguard/sshguard.conf.j2
+    dest: /etc/sshguard/sshguard.conf
+    mode: "0644"
+  notify: Restart sshguard

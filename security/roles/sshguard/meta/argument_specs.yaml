@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install and configure sshguard
+    description: >
+      Role to install and configure sshguard on Debian systems.
+    author:
+      - Lee Garrett
+    options:
+      sshguard:
+        type: dict
+        description: Role configuration.
+        options:
+          conf:
+            type: dict
+            description: >
+              Options written to /etc/sshguard/sshguard.conf.
+            options:
+              BACKEND:
+                description: >
+                  type of backend used by sshguard
+                type: str
+                default: nft-sets
+                choices:
+                  - "firewalld"
+                  - "hosts"
+                  - "ipfilter"
+                  - "ipfw"
+                  - "ipset"
+                  - "iptables"
+                  - "nft-sets"
+                  - "null"
+                  - "pf"
+              FILES:
+                description: >
+                  list of log files to monitor.
+                type: list
+                elements: path
+              LOGREADER:
+                description: >
+                  Shell command that provides logs on standard output.
+                  Defaults to the auth and authpriv facilities from the
+                  systemd journal.
+                type: str
+                default: >-
+                  LANG=C journalctl -afb -p info -n1 -o cat
+                  SYSLOG_FACILITY=4 SYSLOG_FACILITY=10
+              THRESHOLD:
+                default: 30
+                description: >
+                  Block attackers when their cumulative
+                  attack score exceeds THRESHOLD.
+                type: int
+              BLOCK_TIME:
+                default: 120
+                description: >
+                  Block attackers for initially BLOCK_TIME
+                  seconds after exceeding THRESHOLD.
+                type: int
+              DETECTION_TIME:
+                default: 1800
+                description: >
+                  Remember potential attackers for up
+                  to DETECTION_TIME seconds before
+                  resetting their score.
+                type: int
+              IPV6_SUBNET:
+                default: 128
+                description: >
+                  Size of IPv6 'subnet to block. Defaults
+                  to a single address, CIDR notation.
+                type: int
+              IPV4_SUBNET:
+                default: 32
+                description: >
+                  Size of IPv4 subnet to block. Defaults
+                  to a single address, CIDR notation.
+                type: int
+              SSHGUARD_USER:
+                description: >
+                  When set, sandboxed processes drop
+                  permissions by changing to this user.
+                type: str
+              PID_FILE:
+                description: Full path to PID file
+                type: path
+              BLACKLIST_FILE:
+                description: threshold and path of blacklist file
+                type: dict
+                options:
+                  threshold:
+                    description: >
+                      score threshold to trigger a permanent ban
+                    type: int
+                  path:
+                    description: >
+                      path to the file where the blocked IPs are saved
+                    type: path
+                required_together:
+                  - [threshold, path]
+              WHITELIST_FILE:
+                description: >
+                  IP addresses listed in the WHITELIST_FILE are considered
+                  to be friendlies and will never be blocked.
+                type: path
+                default: /etc/sshguard/whitelist
+              PARSER:
+                description: >
+                  If PARSER is unset, SSHGuard will use the installed
+                  sshg-parser as its parser. Setting PARSER overrides
+                  this, so that you can use your own parser.
+                type: str
+              POST_PARSER:
+                description: >
+                  Run POST_PARSER as a filter after the parser.
+                  POST_PARSER must read as input and produce as output
+                  lines in the format used by sshg-parser. This example
+                  implements primitive whitelisting, preventing
+                  sshg-blocker from seeing attacks from 1.2.3.4. Unlike
+                  whitelisting, attacks filtered by POST_PARSER are not
+                  logged by SSHGuard.
+                type: str
+              STATS_DIR:
+                description: >
+                  When set, write Prometheus-compatible statistics to
+                  .prom files in this directory every minute. These
+                  metrics can be exported using node_exporter's textfile
+                  collector.
+                type: path
