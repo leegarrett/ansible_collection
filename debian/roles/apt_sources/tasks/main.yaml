@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install python3-debian
+  become: true
+  ansible.builtin.apt:
+    name: python3-debian
+  register: _apt_sources_python_apt_installed
+
+- name: Install ca-certificates
+  become: true
+  ansible.builtin.apt:
+    name: ca-certificates
+  when: >-
+    'https' in (apt_sources.main_repo.uris + apt_sources.security_repo.uris
+    + apt_sources.backports_repo.uris) | map(attribute='protocol') | list
+
+- name: Configure apt proxy
+  ansible.builtin.include_tasks: proxy_config.yaml
+
+# TODO: support apt's Snapshot: field once deb822_repository has it:
+# https://github.com/ansible/ansible/issues/87987
+- name: Add Debian repos
+  become: true
+  vars:
+    _uris: "{{ apt_sources[item ~ '_repo'].uris }}"
+  ansible.builtin.deb822_repository:
+    name: "debian_{{ item }}"
+    enabled: "{{ apt_sources[item ~ '_repo'].enabled }}"
+    types: "{{ apt_sources[item ~ '_repo'].types }}"
+    uris: >-
+      {{ _uris | map(attribute='protocol') | map('regex_replace', '$', '://')
+      | zip(_uris | map(attribute='domain'), _uris | map(attribute='path'))
+      | map('join') | list }}
+    suites: "{{ apt_sources[item ~ '_repo'].suites }}"
+    components: "{{ apt_sources[item ~ '_repo'].components }}"
+    signed_by: "{{ apt_sources[item ~ '_repo'].signed_by }}"
+  loop:
+    - main
+    - security
+    - backports
+  when: >-
+    not (ansible_check_mode
+    and _apt_sources_python_apt_installed is changed)
+  notify: Run apt update
+
+# Written by the installer and `apt modernize-sources`; duplicates the above
+- name: Remove debian.sources
+  become: true
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/debian.sources
+    state: absent
+  notify: Run apt update
+
+# Empty rather than absent: python-apt recreates it. See:
+# https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1109842
+# https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1025147
+# https://salsa.debian.org/apt-team/python-apt/-/merge_requests/107
+- name: Empty legacy sources.list
+  become: true
+  ansible.builtin.copy:
+    content: ""
+    dest: /etc/apt/sources.list
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Update repos if needed
+  ansible.builtin.meta: flush_handlers

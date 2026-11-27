@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Configure the Debian apt repositories
+    description: >
+      Writes the Debian main, security and backports repositories as deb822
+      files to /etc/apt/sources.list.d/, removes the installer's
+      debian.sources and empties /etc/apt/sources.list. Optionally points
+      apt at an http proxy such as apt-cacher-ng.
+    options:
+      apt_sources:
+        description: Debian repository definitions.
+        type: dict
+        options:
+          release:
+            description: >
+              Debian codename all suites are built from; defaults to the
+              host's release. Set it to the next release to dist-upgrade.
+            type: str
+          proxy:
+            description: >
+              http proxy URL, e.g. http://acng.example:3142, written to
+              /etc/apt/apt.conf.d/01proxy. null removes that file.
+            type: str
+          defaults:
+            description: Values the default repo URIs are built from.
+            type: dict
+            options:
+              protocol:
+                description: >
+                  URI scheme; defaults to https without a proxy and to
+                  http with one, as apt-cacher-ng can't cache https.
+                type: str
+                choices:
+                  - http
+                  - https
+              domain:
+                description: Mirror host.
+                type: str
+          main_repo:
+            description: >
+              Main repository, written to debian-main.sources. Usually
+              covers both the release and its -updates suite.
+            type: dict
+            options: &apt_sources_repo_options
+              enabled:
+                description: Whether apt uses the repository.
+                type: bool
+              types:
+                description: Archive types, deb and/or deb-src.
+                type: raw
+              uris:
+                description: Mirror URIs, joined as protocol://domain/path.
+                type: list
+                elements: dict
+                options:
+                  protocol:
+                    description: URI scheme.
+                    type: str
+                    required: true
+                    choices:
+                      - http
+                      - https
+                  domain:
+                    description: Mirror host.
+                    type: str
+                    required: true
+                  path:
+                    description: Archive path, with leading slash.
+                    type: str
+                    required: true
+              suites:
+                description: Suites, e.g. trixie or trixie-updates.
+                type: list
+                elements: str
+              components:
+                description: Components, e.g. main or non-free-firmware.
+                type: list
+                elements: str
+              signed_by:
+                description: Path to the keyring verifying the repository.
+                type: path
+          security_repo:
+            description: >
+              Security repository, written to debian-security.sources.
+            type: dict
+            options: *apt_sources_repo_options
+          backports_repo:
+            description: >
+              Backports repository, written to debian-backports.sources.
+            type: dict
+            options: *apt_sources_repo_options

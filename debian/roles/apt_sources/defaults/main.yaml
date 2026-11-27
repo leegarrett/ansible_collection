@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+apt_sources:
+  release: "{{ ansible_facts.distribution_release }}"
+  proxy: null
+  defaults:
+    # apt-cacher-ng can't cache https
+    protocol: "{{ 'https' if apt_sources.proxy is none else 'http' }}"
+    domain: deb.debian.org
+  main_repo:
+    enabled: true
+    types: deb
+    uris:
+      - protocol: "{{ apt_sources.defaults.protocol }}"
+        domain: "{{ apt_sources.defaults.domain }}"
+        path: /debian
+    suites:
+      - "{{ apt_sources.release }}"
+      - "{{ apt_sources.release }}-updates"
+    components:
+      - main
+      - contrib
+      - non-free
+      - non-free-firmware
+    signed_by: /usr/share/keyrings/debian-archive-keyring.gpg
+  security_repo:
+    enabled: true
+    types: deb
+    uris:
+      - protocol: "{{ apt_sources.defaults.protocol }}"
+        domain: "{{ apt_sources.defaults.domain }}"
+        path: /debian-security
+    suites:
+      - "{{ apt_sources.release }}-security"
+    components:
+      - main
+      - contrib
+      - non-free
+      - non-free-firmware
+    signed_by: /usr/share/keyrings/debian-archive-keyring.gpg
+  backports_repo:
+    enabled: true
+    types: deb
+    uris:
+      - protocol: "{{ apt_sources.defaults.protocol }}"
+        domain: "{{ apt_sources.defaults.domain }}"
+        path: /debian
+    suites:
+      - "{{ apt_sources.release }}-backports"
+    components:
+      - main
+      - contrib
+      - non-free
+      - non-free-firmware
+    signed_by: /usr/share/keyrings/debian-archive-keyring.gpg
