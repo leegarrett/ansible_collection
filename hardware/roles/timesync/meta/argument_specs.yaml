@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install and configure an NTP daemon
+    description: >
+      Installs and configures either chrony or ntpsec as the system's NTP
+      daemon.
+    options:
+      timesync:
+        description: timesync configuration
+        type: dict
+        options:
+          server_implementation:
+            description: NTP daemon to install and configure.
+            type: str
+            choices: [chrony, ntpsec]
+          common:
+            description: Settings shared by both implementations.
+            type: dict
+            options:
+              clock_sources:
+                description: Upstream time sources.
+                type: dict
+                options:
+                  pool:
+                    description: Pool hostnames, null for none.
+                    type: list
+                    elements: str
+                  servers:
+                    description: Server hostnames, null for none.
+                    type: list
+                    elements: str
+              minpoll:
+                description: Minimum poll interval, as a power of 2 seconds.
+                type: int
+              maxpoll:
+                description: Maximum poll interval, as a power of 2 seconds.
+                type: int
+              iburst:
+                description: Send a burst of requests on startup.
+                type: bool
+              burst:
+                description: Send a burst of requests on each poll.
+                type: bool
+          chrony:
+            description: chrony specific settings.
+            type: dict
+            options:
+              validate:
+                description: >
+                  Command validating chrony config files, run unconfined
+                  via aa-exec if available.
+                type: str
+              config:
+                description: chrony configuration.
+                type: dict
+                options:
+                  hwtimestamp:
+                    description: Interfaces to enable hardware timestamping on.
+                    type: list
+                    elements: dict
+                    options:
+                      interface:
+                        description: Interface name, or "*" for all.
+                        type: str
+                        required: true
+                      options:
+                        description: >
+                          Extra hwtimestamp options, see chrony.conf(5).
+                        type: str
+                  xleave:
+                    description: Enable interleaved mode on all sources.
+                    type: bool
+          ntpsec:
+            description: ntpsec specific settings.
+            type: dict
+            options:
+              config:
+                description: ntpsec configuration.
+                type: dict
+                options:
+                  restrict:
+                    description: >
+                      Addresses granted unrestricted access in addition to
+                      the default restrict line.
+                    type: list
+                    elements: str

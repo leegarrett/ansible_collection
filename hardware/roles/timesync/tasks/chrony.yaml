@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install chrony
+  become: true
+  ansible.builtin.apt:
+    name: chrony
+  register: _timesync_apt
+
+- name: Configure chrony sources
+  become: true
+  ansible.builtin.template:
+    src: etc/chrony/sources.d/local.sources.j2
+    dest: /etc/chrony/sources.d/local.sources
+    mode: "0644"
+    validate: "{{ timesync.chrony.validate }}"
+  notify: Reload chrony sources
+
+- name: Configure chrony
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+    validate: "{{ timesync.chrony.validate }}"
+  notify: Restart chrony
+  loop:
+    - etc/chrony/conf.d/local.conf
+    - etc/chrony/chrony.conf
+
+- name: Enable and start chrony
+  become: true
+  ansible.builtin.systemd_service:
+    name: chrony
+    enabled: true
+    state: started
+  when: not (ansible_check_mode and _timesync_apt is changed)

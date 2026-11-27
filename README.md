@@ -13,9 +13,9 @@ Proposed grouping, by what someone would install together:
 | leegarrett.network        | dnsmasq, hostapd, iodined, network_manager, openvpn, pppoe, systemd_link, tor, unbound, wireguard_server                             | migrate_to_nm |                      |
 | leegarrett.security       | firewalld, server_hardening, shorewall, sshd, sshguard                                                                               |               |                      |
 | leegarrett.debian_dev     | apt_cacher_ng, apt_pyxian, git_buildpackage, mini_dinstall, pyxian, sbuild                                                           |               |                      |
-| leegarrett.debian         | apt_debian, borgmatic, locales, rsyslog, timesync                                                                                    | upgrade       |                      |
+| leegarrett.debian         | apt_debian, borgmatic, locales, rsyslog                                                                                              | upgrade       |                      |
 | leegarrett.desktop        | firefox, flatpak, gnome, kodi, nextcloud_desktop, noise_suppression, snapd, vscode, vscode_continue_langdock                         |               |                      |
-| leegarrett.hardware       | chameleon_mini, fwupd, hp_color_laserjet_mfp_m277dw, hwraid, logitech_g502, physical_host, proxmark3, smartd, thinkfan, zfs          |               |                      |
+| leegarrett.hardware       | chameleon_mini, fwupd, hp_color_laserjet_mfp_m277dw, hwraid, logitech_g502, physical_host, proxmark3, smartd, thinkfan, timesync, zfs |               |                      |
 | leegarrett.virtualization | apt_docker, docker, qemu_guest, qemu_host                                                                                            |               |                      |
 | leegarrett.games          | ark, mumble, retroarch, steamcmd                                                                                                     |               |                      |
 | leegarrett.windows        | apply_win_updates, bootstrap_windows, win_firefox, win_gaming_overlay, winfsp                                                        | bootstrap     |                      |

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install ntpsec
+  become: true
+  ansible.builtin.apt:
+    name: ntpsec
+  register: _timesync_apt
+
+- name: Configure ntpsec
+  become: true
+  ansible.builtin.template:
+    src: etc/ntpsec/ntp.conf.j2
+    dest: /etc/ntpsec/ntp.conf
+    mode: "0644"
+  notify: Restart ntpsec
+
+- name: Enable and start ntpsec
+  become: true
+  ansible.builtin.systemd_service:
+    name: ntpsec
+    enabled: true
+    state: started
+  when: not (ansible_check_mode and _timesync_apt is changed)

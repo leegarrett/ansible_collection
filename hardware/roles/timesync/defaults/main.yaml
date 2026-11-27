@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+timesync:
+  common:
+    clock_sources:
+      pool:
+        - 0.debian.pool.ntp.org
+        - 1.debian.pool.ntp.org
+        - 2.debian.pool.ntp.org
+        - 3.debian.pool.ntp.org
+      servers: []
+    minpoll: 6
+    maxpoll: 10
+    iburst: true
+    burst: true
+  server_implementation: chrony
+
+  chrony:
+    # AppArmor denies chronyd reading the template's temp file
+    validate: >-
+      sh -c 'if [ -x /usr/bin/aa-exec ];
+      then set -- aa-exec -p unconfined -- "$@"; fi;
+      exec "$@"' sh chronyd -p -f %s
+    config:
+      hwtimestamp:
+        - interface: "*"
+      xleave: true
+
+  ntpsec:
+    config:
+      restrict:
+        - "127.0.0.1"
+        - "::1"

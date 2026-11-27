@@ -1,0 +1,12 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{% if timesync.common.clock_sources.pool is not none %}
+  {% for i in timesync.common.clock_sources.pool %}
+pool {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.common.burst }}{{ ' xleave' if timesync.chrony.config.xleave }} minpoll {{ timesync.common.minpoll }} maxpoll {{ timesync.common.maxpoll }}
+  {% endfor %}
+{% endif %}
+{% if timesync.common.clock_sources.servers is not none %}
+  {% for i in timesync.common.clock_sources.servers %}
+server {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.common.burst }}{{ ' xleave' if timesync.chrony.config.xleave }} minpoll {{ timesync.common.minpoll }} maxpoll {{ timesync.common.maxpoll }}
+  {% endfor %}
+{% endif %}

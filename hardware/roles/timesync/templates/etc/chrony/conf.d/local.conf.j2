@@ -1,0 +1,7 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{% if timesync.chrony.config.hwtimestamp is not none %}
+  {% for i in timesync.chrony.config.hwtimestamp %}
+hwtimestamp {{ i.interface }}{{ ' ' ~ i.options if i.options is defined }}
+  {% endfor %}
+{% endif %}
