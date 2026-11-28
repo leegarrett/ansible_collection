@@ -8,7 +8,7 @@ argument_specs:
       fwupd.conf into /etc/fwupd/fwupd.conf and restarts fwupd.service on
       changes.
     author: Lee Garrett
-    options:
+    options: &fwupd_options
       fwupd:
         type: dict
         description: fwupd settings.
@@ -34,19 +34,6 @@ argument_specs:
             description: >
               Lists of packages to install, keyed by
               ansible_facts.distribution.
-  update:
-    short_description: Update firmware via fwupd
-    description: |
-      Installs all pending firmware updates with the
-      leegarrett.hardware.fwupdmgr module. Never reboots; updates staged for
-      the next boot are applied once the host is rebooted. Requires fwupd to
-      be installed, e.g. by the main entry point.
-    author: Lee Garrett
-    options:
-      fwupd:
-        type: dict
-        description: fwupd settings.
-        options:
           update:
             type: dict
             description: Options passed to leegarrett.hardware.fwupdmgr.
@@ -73,3 +60,12 @@ argument_specs:
                 type: bool
                 default: false
                 description: Let fwupdmgr fix host security attributes.
+  update:
+    short_description: Update firmware via fwupd
+    description: |
+      Installs all pending firmware updates with the
+      leegarrett.hardware.fwupdmgr module. Never reboots; updates staged for
+      the next boot are applied once the host is rebooted. Requires fwupd to
+      be installed, e.g. by the main entry point.
+    author: Lee Garrett
+    options: *fwupd_options
