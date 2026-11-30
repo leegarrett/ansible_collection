@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Udevadm reload
+  become: true
+  ansible.builtin.command: udevadm control --reload
+  changed_when: true
+  notify: Udevadm trigger
+
+- name: Udevadm trigger
+  become: true
+  ansible.builtin.command: udevadm trigger --subsystem-match=net --action=add
+  changed_when: true

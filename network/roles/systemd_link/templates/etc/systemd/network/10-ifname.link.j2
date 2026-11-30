@@ -1,0 +1,11 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{% if item.config.Match is defined %}
+  {{- "" }}[Match]
+  {% for k, v in item.config.Match.items() | sort %}
+    {{- k }}={{ v }}
+  {% endfor %}
+{% endif %}
+
+[Link]
+Name={{ item.ifname }}

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Name network interfaces via systemd.link files
+    description:
+      - >
+        Writes one /etc/systemd/network/10-<name>.link file per interface
+        and re-triggers udev, so interfaces are renamed without a reboot.
+    options:
+      systemd_link:
+        description: systemd.link configuration
+        type: dict
+        default: {}
+        options:
+          links:
+            description:
+              - >
+                Links keyed by interface name. Each value is a dict with a
+                Match key holding the [Match] section of systemd.link(5),
+                e.g. PermanentMACAddress.
+              - >
+                A null value skips the interface, e.g. to drop one
+                inherited from group_vars. It does not remove an existing
+                .link file.
+            type: dict
+            default: {}

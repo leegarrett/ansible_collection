@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Template systemd.link files
+  become: true
+  ansible.builtin.template:
+    src: etc/systemd/network/10-ifname.link.j2
+    dest: /etc/systemd/network/10-{{ item.ifname }}.link
+    mode: "0644"
+  when: item.config is not none
+  loop: >-
+    {{ systemd_link.links
+    | dict2items(key_name='ifname', value_name='config') }}
+  loop_control:
+    label: "{{ item.ifname }}"
+  notify: Udevadm reload
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
