@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install NetworkManager and manage its connections
+    description:
+      - >
+        Installs and starts NetworkManager and configures connections via
+        community.general.nmcli. Connections that change are brought up
+        afterwards, unless they set autoconnect to false.
+      - >
+        Connections not listed in system_connections are left untouched.
+    options:
+      network_manager:
+        description: NetworkManager configuration
+        type: dict
+        default: {}
+        options:
+          packages:
+            description:
+              - >
+                Packages to install. Replaces the default list, so include
+                network-manager.
+              - >
+                network-manager-config-connectivity-debian enables periodic
+                connectivity checks against a Debian server.
+            type: list
+            elements: str
+            default:
+              - ethtool
+              - network-manager
+              - network-manager-config-connectivity-debian
+          system_connections:
+            description:
+              - >
+                Connections keyed by connection name. Each value is a dict
+                of community.general.nmcli arguments; conn_name is set from
+                the key and state defaults to present.
+              - >
+                A null value skips the connection, e.g. to drop one
+                inherited from group_vars. It does not remove it; use
+                state absent for that.
+            type: dict
+            default: {}

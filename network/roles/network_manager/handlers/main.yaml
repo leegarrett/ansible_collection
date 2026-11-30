@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Bring up configured connections
+  become: true
+  community.general.nmcli:
+    conn_name: "{{ item.item.key }}"
+    state: up
+  when:
+    - item is changed
+    - item.item.value.state | default('present') == 'present'
+    - item.item.value.autoconnect | default(true) | bool
+    - not (ansible_check_mode and _network_manager_apt is changed)
+  loop: "{{ _network_manager_nmcli.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
