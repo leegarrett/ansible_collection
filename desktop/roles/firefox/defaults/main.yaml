@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+firefox:
+  prefs: {}
+  extensions: {}
+  presets: []
+  hide_tabstoolbar: true
+  move_config_dir: false
+  remove_user_js: false
+
+__firefox:
+  amo_download_url: https://addons.mozilla.org/firefox/downloads/latest/
+
+  # A preset mirrors the layout of firefox, so the selected ones fold in with
+  # a recursive combine. Later entries of firefox.presets win over earlier
+  # ones, and firefox wins over every preset.
+  presets:
+    adblock:
+      extensions:
+        uBlock0@raymondhill.net:
+          slug: ublock-origin
+    privacy:
+      prefs:
+        # don't send url bar input to the search engine
+        browser.search.suggest.enabled: false
+        browser.urlbar.suggest.searches: false
+        keyword.enabled: false
+        # disable firefox accounts and sync
+        identity.fxaccounts.enabled: false
+        # https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-GPC
+        privacy.globalprivacycontrol.enabled: true
+      extensions:
+        jid1-MnnxcxisBPnSXQ@jetpack:
+          slug: privacy-badger17
+        idcac-pub@guus.ninja:
+          slug: istilldontcareaboutcookies
+    poweruser:
+      prefs:
+        browser.aboutConfig.showWarning: false
+        # don't retry <domain> as www.<domain>.com
+        browser.fixup.alternate.prefix: ""
+        browser.fixup.alternate.suffix: ""
+        browser.startup.homepage: about:blank
+        # show the full url including http://
+        browser.urlbar.trimURLs: false
+      extensions:
+        treestyletab@piro.sakura.ne.jp:
+          slug: tree-style-tab

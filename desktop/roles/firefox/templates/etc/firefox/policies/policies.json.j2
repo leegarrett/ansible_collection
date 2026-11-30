@@ -1,0 +1,19 @@
+#jinja2:lstrip_blocks: True
+{
+  "policies": {
+    "ExtensionSettings": {
+{% for id, ext in firefox.extensions | dictsort | rejectattr('1', 'none') %}
+  {% set mode = ext.installation_mode | default('normal_installed') %}
+      {{ id | to_json }}: {
+  {% if mode == 'blocked' %}
+        "installation_mode": "blocked"
+  {% else %}
+        "installation_mode": {{ mode | to_json }},
+        "install_url": {{ (__firefox.amo_download_url ~ ext.slug ~ '/latest.xpi')
+                          | to_json }}
+  {% endif %}
+      }{{ ',' if not loop.last }}
+{% endfor %}
+    }
+  }
+}

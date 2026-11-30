@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Check for ~/.mozilla/firefox
+  ansible.builtin.stat:
+    path: ~/.mozilla/firefox
+  register: _firefox_legacy
+
+- name: Move config dir
+  when: _firefox_legacy.stat.exists
+  block:
+    - name: Check whether firefox is running
+      ansible.builtin.command:
+        argv:
+          - pgrep
+          - -x
+          - -u
+          - "{{ ansible_facts.user_id }}"
+          - firefox-esr
+      register: _firefox_pgrep
+      changed_when: false
+      failed_when: _firefox_pgrep.rc > 1
+      check_mode: false
+
+    - name: Ensure firefox is not running
+      ansible.builtin.assert:
+        that: _firefox_pgrep.rc == 1
+        fail_msg: Close Firefox to move ~/.mozilla to ~/.config/mozilla.
+        quiet: true
+
+    - name: Check for ~/.config/mozilla
+      ansible.builtin.stat:
+        path: ~/.config/mozilla
+      register: _firefox_xdg
+
+    - name: Lookup files in ~/.config/mozilla
+      ansible.builtin.find:
+        # find warns on missing paths
+        paths: "{{ ['~/.config/mozilla'] if _firefox_xdg.stat.exists else [] }}"
+        recurse: true
+        hidden: true
+      register: _firefox_xdg_files
+
+    # firefox-esr writes this log even while using ~/.mozilla
+    - name: Ensure ~/.config/mozilla holds nothing but the crash helper log
+      ansible.builtin.assert:
+        that: _firefox_xdg_leftovers | length == 0
+        fail_msg: >-
+          ~/.config/mozilla already contains
+          {{ _firefox_xdg_leftovers | join(', ') }}, merge it with ~/.mozilla
+          manually.
+        quiet: true
+      vars:
+        _firefox_xdg_leftovers: >-
+          {{ _firefox_xdg_files.files | map(attribute='path')
+          | reject('search',
+          '/firefox-esr/Crash Reports/crash_helper_server\.log$')
+          | list }}
+
+    - name: Remove ~/.config/mozilla
+      ansible.builtin.file:
+        path: ~/.config/mozilla
+        state: absent
+
+    - name: Move ~/.mozilla to ~/.config/mozilla
+      ansible.builtin.command:
+        argv:
+          - mv
+          - ~/.mozilla
+          - ~/.config/mozilla
+        removes: ~/.mozilla

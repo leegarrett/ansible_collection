@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# Null keys of firefox are dropped so they don't blank out a preset.
+- name: Fold the selected presets into the firefox configuration
+  ansible.builtin.set_fact:  # noqa: jinja[invalid]
+    firefox: >-
+      {{ (_firefox_selected + [_firefox_set]) | combine(recursive=true) }}
+  vars:
+    _firefox_selected: >-
+      {{ firefox.presets | map('extract', __firefox.presets) | list }}
+    _firefox_set: >-
+      {{ firefox | dict2items | rejectattr('value', 'none') | items2dict }}
+  when: firefox.presets | length > 0
+
+- name: Install firefox
+  become: true
+  ansible.builtin.apt:
+    name:
+      - firefox-esr
+
+- name: Template default prefs
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+  loop:
+    - etc/firefox-esr/ansible.js
+
+- name: Validate extensions
+  ansible.builtin.assert:
+    that:
+      - item.value.installation_mode | default('normal_installed')
+        in ['normal_installed', 'force_installed', 'blocked']
+      - item.value.installation_mode | default('normal_installed') == 'blocked'
+        or item.value.slug is defined
+    fail_msg: >-
+      firefox.extensions.{{ item.key }} needs a slug, and installation_mode
+      must be normal_installed, force_installed or blocked.
+    quiet: true
+  loop: "{{ firefox.extensions | dict2items | rejectattr('value', 'none') }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Create policies dir
+  become: true
+  ansible.builtin.file:
+    path: /etc/firefox/policies
+    state: directory
+    mode: "0755"
+
+# Even firefox-esr reads policies from /etc/firefox, not /etc/firefox-esr
+- name: Template policies
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+    validate: python3 -m json.tool %s
+  loop:
+    - etc/firefox/policies/policies.json
+
+- name: Move ~/.mozilla to ~/.config/mozilla
+  ansible.builtin.include_tasks: move_config_dir.yaml
+  when: firefox.move_config_dir
+
+- name: Check for firefox profile root
+  ansible.builtin.stat:
+    path: ~/.config/mozilla/firefox
+  register: _firefox_root
+
+- name: Lookup firefox profile dirs
+  ansible.builtin.find:
+    # find warns on missing paths
+    paths: >-
+      {{ ['~/.config/mozilla/firefox'] if _firefox_root.stat.exists else [] }}
+    file_type: directory
+    patterns: '[a-zA-Z0-9]{8}\..*'
+    use_regex: true
+  register: _firefox_profiles
+
+- name: Remove user.js written by older versions of this role
+  ansible.builtin.include_tasks: remove_user_js.yaml
+  when: firefox.remove_user_js
+
+- name: Create chrome dir in firefox profile dir
+  ansible.builtin.file:
+    path: "{{ item.path }}/chrome/"
+    state: directory
+    mode: "0755"
+  loop: "{{ _firefox_profiles.files }}"
+  loop_control:
+    label: "{{ item.path }}/chrome/"
+  when: firefox.hide_tabstoolbar
+
+- name: Hide tabs toolbar
+  ansible.builtin.copy:
+    src: chrome/userChrome.css
+    dest: "{{ item.path }}/chrome/userChrome.css"
+    mode: "0644"
+  loop: "{{ _firefox_profiles.files }}"
+  loop_control:
+    label: "{{ item.path }}/chrome/userChrome.css"
+  when: firefox.hide_tabstoolbar
+
+- name: Show tabs toolbar
+  ansible.builtin.file:
+    path: "{{ item.path }}/chrome/userChrome.css"
+    state: absent
+  loop: "{{ _firefox_profiles.files }}"
+  loop_control:
+    label: "{{ item.path }}/chrome/userChrome.css"
+  when: not firefox.hide_tabstoolbar

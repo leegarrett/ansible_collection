@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Remove user.js
+  ansible.builtin.file:
+    path: "{{ item.path }}/user.js"
+    state: absent
+  loop: "{{ _firefox_profiles.files }}"
+  loop_control:
+    label: "{{ item.path }}/user.js"

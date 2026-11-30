@@ -1,0 +1,13 @@
+#jinja2:lstrip_blocks: True
+// {{ ansible_managed }}
+
+{% for key, value in firefox.prefs
+   | combine({'toolkit.legacyUserProfileCustomizations.stylesheets': true}
+             if firefox.hide_tabstoolbar else {})
+   | dictsort %}
+  {% if value is boolean %}
+pref("{{ key }}", {{ 'true' if value else 'false' }});
+  {% elif value is not none %}
+pref("{{ key }}", {{ value | to_json }});
+  {% endif %}
+{% endfor %}

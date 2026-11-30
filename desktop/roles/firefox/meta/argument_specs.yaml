@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install and configure Firefox ESR
+    description:
+      - >
+        Installs firefox-esr, writes system-wide default prefs to
+        /etc/firefox-esr/ansible.js and manages extensions via
+        /etc/firefox/policies/policies.json. Optionally hides the tab bar via
+        userChrome.css in every existing profile of the connecting user.
+    options:
+      firefox:
+        description: Firefox configuration
+        type: dict
+        default: {}
+        options:
+          prefs:
+            description:
+              - Default prefs keyed by pref name.
+              - >
+                A null value omits the pref, e.g. to drop one set by a
+                preset. Omitted prefs revert to the built-in default unless
+                the user changed them in about:config.
+            type: dict
+            default: {}
+          extensions:
+            description:
+              - >
+                Extensions keyed by extension ID, installed system-wide via
+                the ExtensionSettings policy in
+                /etc/firefox/policies/policies.json.
+              - >
+                Each value is a dict with slug (the addons.mozilla.org slug
+                to install from, not needed if blocked) and installation_mode:
+                normal_installed (default, the user can disable it),
+                force_installed (the user can't disable or remove it) or
+                blocked (uninstalled and can't be installed).
+              - >
+                A null value omits the extension from the policy, e.g. to
+                drop one set by a preset. It stays installed but is no longer
+                managed, so use installation_mode blocked to remove it.
+            type: dict
+            default: {}
+          presets:
+            description:
+              - >
+                Canned sets of settings to fold into the rest of firefox,
+                applied in the listed order. A preset carries the same keys
+                as firefox itself. Later presets win over earlier ones, and
+                whatever firefox sets explicitly wins over all presets.
+              - >
+                adblock - uBlock Origin.
+              - >
+                privacy - no search suggestions or keyword search from the
+                url bar, no Firefox accounts or sync, send the Global Privacy
+                Control (Sec-GPC) header. Privacy Badger and I still don't
+                care about cookies.
+              - >
+                poweruser - no about:config warning, no www./.com guessing,
+                blank start page, full urls in the url bar. Tree Style Tab.
+            type: list
+            elements: str
+            choices:
+              - adblock
+              - privacy
+              - poweruser
+            default: []
+          hide_tabstoolbar:
+            description:
+              - >
+                Hide the tab bar and title bar via userChrome.css, and
+                enable toolkit.legacyUserProfileCustomizations.stylesheets.
+                If false, userChrome.css is removed.
+            type: bool
+            default: true
+          move_config_dir:
+            description:
+              - >
+                Move ~/.mozilla to ~/.config/mozilla if ~/.mozilla/firefox
+                exists. An existing ~/.config/mozilla is replaced if it only
+                holds the crash helper log Firefox ESR writes there. Fails if
+                Firefox is running or ~/.config/mozilla holds anything else.
+              - >
+                Profiles are only managed in ~/.config/mozilla/firefox, so
+                with this disabled a legacy ~/.mozilla is left unmanaged.
+            type: bool
+            default: false
+          remove_user_js:
+            description:
+              - >
+                Remove user.js from every profile, e.g. one left by older
+                versions of this role.
+            type: bool
+            default: false

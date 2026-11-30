@@ -1,0 +1,6 @@
+#TabsToolbar,          /* tab bar */
+#titlebar {            /* window title bar */
+  visibility: collapse !important;
+  height: 0 !important;
+  min-height: 0 !important;
+}
