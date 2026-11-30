@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+logitech_g502:
+  default_dpi: 2400@1000
+  dpi:
+    - 1200@1000
+    - 2400@1000
+    - 3200@1000
+    - 6400@1000

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Configure Logitech G502 mice
+    description: >
+      Installs ratbagd and writes a udev hwdb entry advertising the DPI
+      settings of Logitech G502 mice to libinput.
+    options:
+      logitech_g502:
+        description: Logitech G502 configuration
+        type: dict
+        default: {}
+        options:
+          dpi:
+            description: >
+              MOUSE_DPI entries in the form <dpi>@<polling rate in Hz>.
+              Defaults to the systemd hwdb values.
+            type: list
+            elements: str
+            default: ["1200@1000", "2400@1000", "3200@1000", "6400@1000"]
+          default_dpi:
+            description: >
+              Entry of dpi to mark as the default. Must be in dpi, so set
+              it whenever dpi is overridden.
+            type: str
+            default: 2400@1000

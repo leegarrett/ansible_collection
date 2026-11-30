@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Systemd-hwdb update
+  become: true
+  ansible.builtin.command: /usr/bin/systemd-hwdb update
+  changed_when: true
+  notify: Udevadm trigger input devices
+
+- name: Udevadm trigger input devices
+  become: true
+  ansible.builtin.command: >-
+    /usr/bin/udevadm trigger --subsystem-match=input --action=change
+  changed_when: true

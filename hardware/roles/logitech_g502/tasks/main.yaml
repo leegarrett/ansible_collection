@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Validate default_dpi
+  ansible.builtin.assert:
+    that: logitech_g502.default_dpi in logitech_g502.dpi
+    fail_msg: >-
+      logitech_g502.default_dpi ({{ logitech_g502.default_dpi }})
+      is not in logitech_g502.dpi
+    quiet: true
+
+- name: Install ratbagd
+  become: true
+  ansible.builtin.apt:
+    name:
+      - ratbagd
+
+- name: Write system config files
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+  loop:
+    - etc/udev/hwdb.d/71-mouse.hwdb
+  notify: Systemd-hwdb update
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
