@@ -1,0 +1,24 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{#
+Unrolls the dict into "Key: value" lines, sorted by key:
+- nested dict keys are joined with "-", e.g. Remap: {debrep: x} -> Remap-debrep: x
+- lists are joined with spaces
+- booleans become 1/0
+- null values are skipped
+#}
+{% macro funroll_loops(var, parent = none) %}
+  {% for key, value in var.items() | sort %}
+    {% set key = key if parent is none else parent ~ '-' ~ key %}
+    {% if value is mapping %}
+      {{- funroll_loops(value, key) -}}
+    {% elif value is boolean %}
+{{ key }}: {{ '1' if value else '0' }}
+    {% elif value is iterable and value is not string %}
+{{ key }}: {{ value | join(' ') }}
+    {% elif value is not none %}
+{{ key }}: {{ value }}
+    {% endif %}
+  {% endfor %}
+{%- endmacro %}
+{{ funroll_loops(apt_cacher_ng.conf.acng_conf) }}

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+apt_cacher_ng:
+  conf:
+    # /etc/apt-cacher-ng/acng.conf, null drops a key
+    acng_conf:
+      BindAddress: null  # all interfaces
+      CacheDir: /var/cache/apt-cacher-ng
+      DnsCacheSeconds: 1800
+      ExThreshold: 4
+      FollowIndexFileRemoval: true
+      LocalDirs: acng-doc /usr/share/doc/apt-cacher-ng
+      LogDir: /var/log/apt-cacher-ng
+      Offlinemode: false
+      PassThroughPattern: ^(bugs\.debian\.org|changelogs\.ubuntu\.com):443$
+      Port: 3142
+      Proxy: null
+      Remap:
+        alxrep: file:archlx_mirrors /archlinux
+        cygwin: file:cygwin_mirrors /cygwin
+        debrep: file:deb_mirror*.gz /debian ; file:backends_debian
+        epel: file:epel_mirrors
+        fedora: file:fedora_mirrors
+        gentoo: file:gentoo_mirrors.gz /gentoo ; file:backends_gentoo
+        klxrep: file:kali_mirrors /kali ; file:backends_kali
+        secdeb: >-
+          security.debian.org security.debian.org/debian-security
+          deb.debian.org/debian-security /debian-security
+          cdn-fastly.deb.debian.org/debian-security ;
+          deb.debian.org/debian-security security.debian.org
+          cdn-fastly.deb.debian.org/debian-security
+        sfnet: file:sfnet_mirrors
+        slrep: file:sl_mirrors
+        uburep: file:ubuntu_mirrors /ubuntu ; file:backends_ubuntu
+      ReportPage: acng-report.html
+      SupportDir: /usr/lib/apt-cacher-ng
+      VerboseLog: true

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install and configure apt-cacher-ng
+    description: >
+      Installs apt-cacher-ng and renders /etc/apt-cacher-ng/acng.conf
+      from a dict.
+    options:
+      apt_cacher_ng:
+        description: apt-cacher-ng configuration.
+        type: dict
+        options:
+          conf:
+            description: Config files.
+            type: dict
+            options:
+              acng_conf:
+                description:
+                  - Keywords for /etc/apt-cacher-ng/acng.conf.
+                  - >
+                    Nested dict keys are joined with "-", lists with spaces,
+                    booleans become 1/0 and null values are left out.
+                type: dict

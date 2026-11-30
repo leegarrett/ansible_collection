@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Restart apt-cacher-ng
+  ansible.builtin.service:
+    name: apt-cacher-ng
+    state: restarted
+  become: true
+  when: not (ansible_check_mode and _apt_cacher_ng_apt is changed)

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install apt-cacher-ng
+  ansible.builtin.apt:
+    name: apt-cacher-ng
+  become: true
+  register: _apt_cacher_ng_apt
+
+- name: Install apt-cacher-ng config
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: '0644'
+    owner: root
+    group: root
+  become: true
+  notify: Restart apt-cacher-ng
+  loop:
+    - etc/apt-cacher-ng/acng.conf
+
+- name: Enable apt-cacher-ng
+  ansible.builtin.service:
+    name: apt-cacher-ng
+    state: started
+    enabled: true
+  become: true
+  when: not (ansible_check_mode and _apt_cacher_ng_apt is changed)
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
