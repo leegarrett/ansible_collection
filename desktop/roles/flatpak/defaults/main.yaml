@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+flatpak:
+  gui: null
+  remote:
+    flathub:
+      flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
+  packages:
+    - flatpak
+  installed_runtimes: []
+
+__flatpak:
+  gui_packages:
+    gnome:
+      - gnome-software-plugin-flatpak
+      - xdg-desktop-portal-gnome
+    kde:
+      - kde-config-flatpak
+      - plasma-discover-backend-flatpak
+      - xdg-desktop-portal-kde
+    xfce: &xapp
+      - xdg-desktop-portal-xapp
+    cinnamon: *xapp
+    mate: *xapp
+    lxqt:
+      - xdg-desktop-portal-lxqt

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Upgrade flatpaks
+  become: true
+  community.general.flatpak:
+    name: "{{ flatpak.installed_runtimes }}"
+    state: latest
+  when: flatpak.installed_runtimes | length > 0
+
+# Not supported by community.general.flatpak
+- name: Remove unused flatpak runtimes
+  become: true
+  ansible.builtin.command: flatpak uninstall --unused -y
+  register: _flatpak_uninstall
+  changed_when: "'Nothing unused to uninstall' not in _flatpak_uninstall.stdout"

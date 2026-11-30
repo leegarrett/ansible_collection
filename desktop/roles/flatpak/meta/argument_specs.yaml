@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install flatpak and flatpaks from a remote
+    description: >
+      Installs flatpak with the software center plugin and XDG desktop
+      portal matching the desktop environment, adds a remote and installs
+      the given flatpaks from it.
+    options: &options
+      flatpak:
+        description: flatpak configuration
+        type: dict
+        default: {}
+        options:
+          gui:
+            description:
+              - >
+                Desktop environment to integrate with. gnome and kde add
+                the GNOME Software resp. Discover backend and their
+                portal, xfce, cinnamon and mate the XApp portal, lxqt the
+                LXQt portal. null installs no GUI packages.
+            type: raw
+            default: null
+            choices: [gnome, kde, xfce, cinnamon, mate, lxqt, null]
+          remote:
+            description:
+              - >
+                Remotes to add, mapping the remote name to a dict with its
+                flatpakrepo_url. An existing remote of the same name is not
+                updated.
+              - >
+                Flatpaks are installed from flathub, so keep that remote.
+            type: dict
+            default:
+              flathub:
+                flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
+          packages:
+            description: Packages to install besides the GUI packages.
+            type: list
+            elements: str
+            default: [flatpak]
+          installed_runtimes:
+            description: Flatpak IDs to install, e.g. org.signal.Signal.
+            type: list
+            elements: str
+            default: []
+  upgrade:
+    short_description: Upgrade flatpaks and remove unused runtimes
+    description: >
+      Upgrades installed_runtimes to the latest version and removes
+      runtimes no longer used by any installed flatpak.
+    options: *options

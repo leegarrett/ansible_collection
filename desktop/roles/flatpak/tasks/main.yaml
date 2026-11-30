@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install flatpak
+  become: true
+  ansible.builtin.apt:
+    name: >-
+      {{ flatpak.packages
+      + (__flatpak.gui_packages[flatpak.gui] if flatpak.gui else []) }}
+  register: _flatpak_apt
+
+- name: Add flatpak remotes
+  become: true
+  community.general.flatpak_remote:
+    name: "{{ item.key }}"
+    flatpakrepo_url: "{{ item.value.flatpakrepo_url }}"
+  loop: "{{ flatpak.remote | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} ({{ item.value.flatpakrepo_url }})"
+  when: not (ansible_check_mode and _flatpak_apt is changed)
+
+- name: Install flatpaks
+  become: true
+  community.general.flatpak:
+    name: "{{ flatpak.installed_runtimes }}"
+  when:
+    - flatpak.installed_runtimes | length > 0
+    - not (ansible_check_mode and _flatpak_apt is changed)
