@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install locales package
+  become: true
+  ansible.builtin.apt:
+    name: locales
+
+# locales.postinst appends any missing SUPPORTED locale as a comment
+- name: Read supported locales
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  loop:
+    - /usr/share/i18n/SUPPORTED
+    - /usr/local/share/i18n/SUPPORTED
+  register: _locales_supported
+  failed_when: false
+
+- name: Template locale.gen
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+  loop:
+    - etc/locale.gen
+  notify: Run locale-gen
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

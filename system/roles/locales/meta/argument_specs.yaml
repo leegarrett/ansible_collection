@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Generate locales
+    description: >
+      Role to write /etc/locale.gen and generate those locales
+    author:
+      - Lee Garrett
+    options:
+      locales:
+        type: dict
+        default: {}
+        description: Settings for this role
+        options:
+          enabled:
+            type: list
+            default: []
+            description: >
+              Locales to enable, each representing one
+              line in /etc/locale.gen
+            elements: str

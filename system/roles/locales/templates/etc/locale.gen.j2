@@ -1,0 +1,22 @@
+# {{ ansible_managed }}
+# This file lists locales that you wish to have built. You can find a list
+# of valid supported locales at /usr/share/i18n/SUPPORTED, and you can add
+# user defined locales to /usr/local/share/i18n/SUPPORTED. If you change
+# this file, you need to rerun locale-gen.
+
+{# Decode the slurped SUPPORTED files (a missing one yields ''), split them into
+   lines and keep only locale entries (lines starting with a letter). Then print
+   these plus locales.enabled, deduplicated and sorted, commenting out all but
+   the enabled ones. Listing them all keeps locales.postinst from appending the
+   missing ones on upgrade. #}
+{% set available = _locales_supported.results
+   | map(attribute='content', default='')
+   | map('b64decode')
+   | join('\n')
+   | split('\n')
+   | select('match', '[a-zA-Z]')
+   | map('trim')
+   | list %}
+{% for i in (available + locales.enabled) | unique | sort %}
+{{ '' if i in locales.enabled else '# ' }}{{ i }}
+{% endfor %}
