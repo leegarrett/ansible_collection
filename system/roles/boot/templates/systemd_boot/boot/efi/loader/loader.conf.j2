@@ -1,0 +1,9 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{% for key, value in boot.loader.systemd_boot.config | dictsort if value is not none %}
+  {% if value is boolean %}
+{{ key }} {{ 'true' if value else 'false' }}
+  {% else %}
+{{ key }} {{ value }}
+  {% endif %}
+{% endfor %}

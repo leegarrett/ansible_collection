@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+# postinst runs `bootctl install` and registers existing kernels
+- name: Install systemd-boot
+  become: true
+  ansible.builtin.apt:
+    name: systemd-boot
+
+# ESP permissions come from the vfat mount options
+- name: Configure systemd-boot loader
+  become: true
+  ansible.builtin.template:  # noqa: risky-file-permissions
+    src: "systemd_boot/boot/efi/{{ item }}.j2"
+    dest: "{{ boot.loader.systemd_boot.esp }}/{{ item }}"
+  loop:
+    - loader/loader.conf
+
+- name: Configure kernel command line
+  become: true
+  ansible.builtin.template:
+    src: "systemd_boot/{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+  loop:
+    - etc/kernel/cmdline
+  when: boot.loader.systemd_boot.cmdline is not none
+  notify: Reinstall kernels into the ESP

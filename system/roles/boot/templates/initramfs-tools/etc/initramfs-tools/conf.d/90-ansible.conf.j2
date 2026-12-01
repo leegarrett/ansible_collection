@@ -1,0 +1,11 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{% for key, value in boot.initramfs.initramfs_tools.config | dictsort if value is not none %}
+  {% if value is boolean %}
+{{ key }}="{{ 'y' if value else 'n' }}"
+  {% elif value is sequence and value is not string %}
+{{ key }}="{{ value | join(' ') }}"
+  {% else %}
+{{ key }}="{{ value }}"
+  {% endif %}
+{% endfor %}

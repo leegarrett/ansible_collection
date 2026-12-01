@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Install and configure the bootloader and initramfs
+    description: >
+      Installs and configures either grub or systemd-boot as the bootloader,
+      and either dracut or initramfs-tools as the initramfs generator.
+    author: Lee Garrett
+    options:
+      boot:
+        description: Boot configuration.
+        type: dict
+        required: true
+        options:
+          loader:
+            description: Bootloader settings.
+            type: dict
+            required: true
+            options:
+              implementation:
+                description: Bootloader to install and configure.
+                type: str
+                required: true
+                choices: [grub, systemd_boot]
+              grub:
+                description: grub specific settings.
+                type: dict
+                required: true
+                options:
+                  platform:
+                    description: >
+                      grub platform, installing grub-efi-amd64 or grub-pc.
+                      Auto-detected from /sys/firmware/efi if null.
+                    type: str
+                    choices: [efi, pc, null]
+                  install_devices:
+                    description: >
+                      Disks grub-pc installs to. Ignored on EFI. Defaults to
+                      the first disk in ansible_facts.devices, sorted by
+                      name.
+                    type: list
+                    elements: str
+                  config:
+                    description: >
+                      /etc/default/grub settings, e.g. GRUB_TIMEOUT. Values
+                      are double-quoted, lists are joined by spaces, null
+                      omits the key.
+                    type: dict
+                    required: true
+              systemd_boot:
+                description: systemd-boot specific settings.
+                type: dict
+                required: true
+                options:
+                  esp:
+                    description: Mount point of the EFI system partition.
+                    type: path
+                    required: true
+                  config:
+                    description: >
+                      loader.conf settings, see loader.conf(5). null omits
+                      the key.
+                    type: dict
+                    required: true
+                  cmdline:
+                    description: >
+                      Kernel command line written to /etc/kernel/cmdline.
+                      null leaves the file unmanaged.
+                    type: list
+                    elements: str
+          initramfs:
+            description: initramfs settings.
+            type: dict
+            required: true
+            options:
+              implementation:
+                description: initramfs generator to install.
+                type: str
+                required: true
+                choices: [dracut, initramfs_tools]
+              dracut:
+                description: dracut specific settings.
+                type: dict
+                required: true
+                options:
+                  config:
+                    description: >
+                      /etc/dracut.conf.d/90-ansible.conf settings, see
+                      dracut.conf(5). Booleans become yes/no, lists are
+                      appended with +=, null omits the key.
+                    type: dict
+                    required: true
+              initramfs_tools:
+                description: initramfs-tools specific settings.
+                type: dict
+                required: true
+                options:
+                  config:
+                    description: >
+                      /etc/initramfs-tools/conf.d/90-ansible.conf settings,
+                      see initramfs.conf(5). Booleans become y/n, lists are
+                      joined by spaces, null omits the key.
+                    type: dict
+                    required: true
+          kernel:
+            description: Kernel module settings.
+            type: dict
+            required: true
+            options:
+              modules:
+                description: >
+                  Kernel modules to load at boot, written to /etc/modules
+                  and the initramfs (/etc/initramfs-tools/modules or
+                  dracut's force_drivers). Names only, no parameters.
+                  null leaves /etc/modules and /etc/initramfs-tools/modules
+                  unmanaged.
+                type: list
+                elements: str
+              modprobe:
+                description: >
+                  Kernel module parameters written to
+                  /etc/modprobe.d/90-ansible.conf, as a dict of module names
+                  to dicts of parameters, e.g. {i915: {enable_fbc: 1}}.
+                  Booleans become 1/0, null omits a module or parameter.
+                  Changes regenerate the initramfs. If both this and
+                  blacklist are null (the default), the file is unmanaged.
+                type: dict
+              blacklist:
+                description: >
+                  Modules to blacklist in /etc/modprobe.d/90-ansible.conf,
+                  as a dict of module names to modes. soft writes
+                  "blacklist <module>", only stopping automatic loading.
+                  hard writes "install <module> /bin/false", making any
+                  load fail. null omits the module. Changes regenerate the
+                  initramfs.
+                type: dict

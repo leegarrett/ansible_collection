@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Install dracut
+  become: true
+  ansible.builtin.apt:
+    name: dracut
+  notify: Regenerate dracut initramfs
+
+- name: Configure dracut
+  become: true
+  ansible.builtin.template:
+    src: "dracut/{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+    validate: sh -n %s
+  loop:
+    - etc/dracut.conf.d/90-ansible.conf
+  notify: Regenerate dracut initramfs

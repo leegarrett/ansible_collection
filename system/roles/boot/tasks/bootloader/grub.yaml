@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Detect EFI firmware
+  ansible.builtin.stat:
+    path: /sys/firmware/efi
+  register: _boot_efi
+
+- name: Determine grub platform
+  ansible.builtin.set_fact:
+    _boot_grub_platform: >-
+      {{ boot.loader.grub.platform
+         or ('efi' if _boot_efi.stat.exists else 'pc') }}
+
+- name: Set grub-pc install devices
+  become: true
+  ansible.builtin.debconf:
+    name: grub-pc
+    question: grub-pc/install_devices
+    vtype: multiselect
+    value: "{{ boot.loader.grub.install_devices }}"
+  when: _boot_grub_platform == 'pc'
+  notify: Install grub
+
+- name: Install grub
+  become: true
+  ansible.builtin.apt:
+    name: >-
+      {{ 'grub-efi-amd64' if _boot_grub_platform == 'efi' else 'grub-pc' }}
+
+- name: Configure grub
+  become: true
+  ansible.builtin.template:
+    src: "grub/{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+    validate: sh -n %s
+  loop:
+    - etc/default/grub
+  notify: Update grub

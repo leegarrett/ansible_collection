@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Modules to include in the initramfs and load at boot, in this order.
+{% for module in boot.kernel.modules %}
+{{ module }}
+{% endfor %}

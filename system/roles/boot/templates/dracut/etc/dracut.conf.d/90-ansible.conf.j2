@@ -1,0 +1,14 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+{% for key, value in boot.initramfs.dracut.config | dictsort if value is not none %}
+  {% if value is boolean %}
+{{ key }}="{{ 'yes' if value else 'no' }}"
+  {% elif value is sequence and value is not string %}
+{{ key }}+=" {{ value | join(' ') }} "
+  {% else %}
+{{ key }}="{{ value }}"
+  {% endif %}
+{% endfor %}
+{% if boot.kernel.modules %}
+force_drivers+=" {{ boot.kernel.modules | join(' ') }} "
+{% endif %}

@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Validate kernel module blacklist modes
+  ansible.builtin.assert:
+    that: >-
+      boot.kernel.blacklist.values() | reject('none')
+      | difference(['hard', 'soft']) | length == 0
+    fail_msg: boot.kernel.blacklist values must be hard, soft or null.
+    quiet: true
+  when: boot.kernel.blacklist is not none
+
+- name: Include tasks for the chosen bootloader
+  ansible.builtin.include_tasks:
+    file: "bootloader/{{ boot.loader.implementation }}.yaml"
+
+- name: Include tasks for the chosen initramfs generator
+  ansible.builtin.include_tasks:
+    file: "initramfs-generator/{{ boot.initramfs.implementation }}.yaml"
+
+- name: Configure kernel modules to load at boot
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+  loop:
+    - etc/modules
+  when: boot.kernel.modules is not none
+
+- name: Configure kernel module parameters and blacklist
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
+    mode: "0644"
+  loop:
+    - etc/modprobe.d/90-ansible.conf
+  when: >-
+    boot.kernel.modprobe is not none
+    or boot.kernel.blacklist is not none
+  notify: Regenerate initramfs
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

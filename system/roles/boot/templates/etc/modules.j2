@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Kernel modules to load at boot time, one per line.
+{% for module in boot.kernel.modules %}
+{{ module }}
+{% endfor %}

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Regenerate dracut initramfs
+  become: true
+  ansible.builtin.shell:
+    cmd: >-
+      for k in /boot/vmlinuz-*; do
+      [ -e "$k" ] || continue;
+      v="${k#/boot/vmlinuz-}";
+      dracut --force "/boot/initrd.img-$v" "$v" || exit 1;
+      done
+  changed_when: true
+  when: boot.initramfs.implementation == 'dracut'
+  listen: Regenerate initramfs
+  notify: Reinstall kernels into the ESP
+
+# runs the systemd-boot post-update.d hook itself
+- name: Regenerate initramfs-tools initramfs
+  become: true
+  ansible.builtin.command:
+    cmd: update-initramfs -u -k all
+  changed_when: true
+  when: boot.initramfs.implementation == 'initramfs_tools'
+  listen: Regenerate initramfs
+
+- name: Reinstall kernels into the ESP
+  become: true
+  ansible.builtin.shell:
+    cmd: >-
+      for k in /boot/vmlinuz-*; do
+      [ -e "$k" ] || continue;
+      kernel-install add "${k#/boot/vmlinuz-}" "$k" || exit 1;
+      done
+  changed_when: true
+  when: boot.loader.implementation == 'systemd_boot'
+
+- name: Install grub
+  become: true
+  ansible.builtin.command:
+    cmd: grub-install {{ item }}
+  loop: "{{ boot.loader.grub.install_devices }}"
+  changed_when: true
+
+- name: Update grub
+  become: true
+  ansible.builtin.command:
+    cmd: update-grub
+  changed_when: true

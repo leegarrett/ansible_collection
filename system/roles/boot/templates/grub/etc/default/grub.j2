@@ -1,0 +1,12 @@
+#jinja2:lstrip_blocks: True
+# {{ ansible_managed }}
+# Run 'update-grub' after changing this file.
+{% for key, value in boot.loader.grub.config | dictsort if value is not none %}
+  {% if value is boolean %}
+{{ key }}="{{ 'true' if value else 'false' }}"
+  {% elif value is sequence and value is not string %}
+{{ key }}="{{ value | join(' ') }}"
+  {% else %}
+{{ key }}="{{ value }}"
+  {% endif %}
+{% endfor %}

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+boot:
+  loader:
+    implementation: grub
+
+    grub:
+      platform: null
+      install_devices:
+        - >-
+          /dev/{{ ansible_facts.devices.keys()
+          | select('match', '^(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+)$')
+          | sort | first }}
+      config:
+        GRUB_DEFAULT: 0
+        GRUB_TIMEOUT: 5
+        GRUB_DISTRIBUTOR: "`( . /etc/os-release && echo ${NAME} )`"
+        GRUB_CMDLINE_LINUX_DEFAULT:
+          - quiet
+        GRUB_CMDLINE_LINUX: []
+        GRUB_DISABLE_OS_PROBER: true
+
+    systemd_boot:
+      esp: /boot/efi
+      config:
+        timeout: 3
+      cmdline: null
+
+  initramfs:
+    implementation: dracut
+
+    dracut:
+      config: {}
+
+    initramfs_tools:
+      config: {}
+
+  kernel:
+    modules: null
+    modprobe: null
+    blacklist: null
