@@ -28,7 +28,9 @@ over `common.defaults`, or over `chrony.defaults` for the chrony-only ones.
 
 All settings share one nested dict, so overriding a single leaf requires
 `hash_behaviour = merge`. Lists still replace the defaults rather than
-extending them, so setting `pool` drops the default Debian pools.
+extending them, so setting `pool` drops the default pools. Those are the
+target distribution's vendor pools: `debian.pool.ntp.org` on Debian,
+`ntp.ubuntu.com` with NTS on Ubuntu.
 
 ## Notes
 

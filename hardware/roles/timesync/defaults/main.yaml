@@ -3,11 +3,9 @@
 timesync:
   common:
     clock_sources:
-      pool:
-        - address: 0.debian.pool.ntp.org
-        - address: 1.debian.pool.ntp.org
-        - address: 2.debian.pool.ntp.org
-        - address: 3.debian.pool.ntp.org
+      # default() keeps argument validation working on other distributions,
+      # so the assert in tasks/main.yaml can report them
+      pool: "{{ _timesync.pool[ansible_facts.distribution] | default([]) }}"
       servers: []
     defaults:
       minpoll: 6
@@ -37,3 +35,21 @@ timesync:
       restrict:
         - "127.0.0.1"
         - "::1"
+
+# The vendor's default pools, keyed by ansible_facts.distribution
+_timesync:
+  pool:
+    Debian:
+      - address: 0.debian.pool.ntp.org
+      - address: 1.debian.pool.ntp.org
+      - address: 2.debian.pool.ntp.org
+      - address: 3.debian.pool.ntp.org
+    Ubuntu:
+      - address: 1.ntp.ubuntu.com
+        nts: true
+      - address: 2.ntp.ubuntu.com
+        nts: true
+      - address: 3.ntp.ubuntu.com
+        nts: true
+      - address: 4.ntp.ubuntu.com
+        nts: true

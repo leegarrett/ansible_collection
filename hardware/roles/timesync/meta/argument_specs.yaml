@@ -101,14 +101,12 @@ argument_specs:
                   pool:
                     description: >
                       Hostnames resolving to multiple NTP servers, each
-                      configured with the pool directive.
+                      configured with the pool directive. Defaults to
+                      the target distribution's vendor pools:
+                      0-3.debian.pool.ntp.org on Debian, and
+                      1-4.ntp.ubuntu.com with NTS on Ubuntu.
                     type: list
                     elements: dict
-                    default:
-                      - address: 0.debian.pool.ntp.org
-                      - address: 1.debian.pool.ntp.org
-                      - address: 2.debian.pool.ntp.org
-                      - address: 3.debian.pool.ntp.org
                     options:
                       <<: *clock_source_options
                       maxsources:
