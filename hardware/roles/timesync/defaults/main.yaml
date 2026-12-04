@@ -4,30 +4,36 @@ timesync:
   common:
     clock_sources:
       pool:
-        - 0.debian.pool.ntp.org
-        - 1.debian.pool.ntp.org
-        - 2.debian.pool.ntp.org
-        - 3.debian.pool.ntp.org
+        - address: 0.debian.pool.ntp.org
+        - address: 1.debian.pool.ntp.org
+        - address: 2.debian.pool.ntp.org
+        - address: 3.debian.pool.ntp.org
       servers: []
-    minpoll: 6
-    maxpoll: 10
-    iburst: true
-    burst: true
+    defaults:
+      minpoll: 6
+      maxpoll: 10
+      iburst: true
+      burst: true
+      nts: false
   server_implementation: chrony
 
   chrony:
+    conf:
+      dhcp_source: true
+      hwtimestamp:
+        - interface: "*"
+      minsources: 2
+    defaults:
+      maxsources: 1
+      xleave: true
     # AppArmor denies chronyd reading the template's temp file
     validate: >-
       sh -c 'if [ -x /usr/bin/aa-exec ];
       then set -- aa-exec -p unconfined -- "$@"; fi;
       exec "$@"' sh chronyd -p -f %s
-    config:
-      hwtimestamp:
-        - interface: "*"
-      xleave: true
 
   ntpsec:
-    config:
+    conf:
       restrict:
         - "127.0.0.1"
         - "::1"

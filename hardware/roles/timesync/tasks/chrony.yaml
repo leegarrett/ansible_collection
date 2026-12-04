@@ -9,10 +9,19 @@
 - name: Configure chrony sources
   become: true
   ansible.builtin.template:
-    src: etc/chrony/sources.d/local.sources.j2
-    dest: /etc/chrony/sources.d/local.sources
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
     mode: "0644"
-    validate: "{{ timesync.chrony.validate }}"
+    validate: "{{ timesync.chrony.validate | default(omit, true) }}"
+  loop:
+    - etc/chrony/sources.d/local.sources
+  notify: Reload chrony sources
+
+- name: Remove Ubuntu vendor sources
+  become: true
+  ansible.builtin.file:
+    path: /etc/chrony/sources.d/ubuntu-ntp-pools.sources
+    state: absent
   notify: Reload chrony sources
 
 - name: Configure chrony
@@ -21,7 +30,7 @@
     src: "{{ item }}.j2"
     dest: "/{{ item }}"
     mode: "0644"
-    validate: "{{ timesync.chrony.validate }}"
+    validate: "{{ timesync.chrony.validate | default(omit, true) }}"
   notify: Restart chrony
   loop:
     - etc/chrony/conf.d/local.conf

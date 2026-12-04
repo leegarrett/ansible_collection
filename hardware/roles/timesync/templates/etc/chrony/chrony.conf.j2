@@ -5,9 +5,11 @@
 
 # Use Debian vendor zone.
 #pool 2.debian.pool.ntp.org iburst
+{% if timesync.chrony.conf.dhcp_source %}
 
 # Use time sources from DHCP.
 sourcedir /run/chrony-dhcp
+{% endif %}
 
 # Use NTP sources found in /etc/chrony/sources.d.
 sourcedir /etc/chrony/sources.d

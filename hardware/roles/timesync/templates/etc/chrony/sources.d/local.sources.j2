@@ -1,12 +1,46 @@
 #jinja2:lstrip_blocks: True
 # {{ ansible_managed }}
-{% if timesync.common.clock_sources.pool is not none %}
+{% set source_defaults = {
+     'minpoll': timesync.common.defaults.minpoll,
+     'maxpoll': timesync.common.defaults.maxpoll,
+     'iburst': timesync.common.defaults.iburst,
+     'burst': timesync.common.defaults.burst,
+     'nts': timesync.common.defaults.nts,
+     'xleave': timesync.chrony.defaults.xleave | default(false),
+     'presend': timesync.chrony.defaults.presend | default(none),
+   } %}
+{% set pool_defaults = source_defaults | combine(
+     {'maxsources': timesync.chrony.defaults.maxsources | default(none)}) %}
+{# A source carries only the keys it overrides, so combining it over the
+   role-wide defaults gives the effective settings for its line. maxsources
+   sizes the set of sources taken from a pool, so it is merged for pool lines
+   only; a server line is a single source. #}
+{% macro source_line(directive, source) -%}
+{% set s = (pool_defaults if directive == 'pool' else source_defaults)
+           | combine(source) -%}
+{{ directive }} {{ s.address }}
+  {{- ' iburst' if s.iburst | bool else '' }}
+  {{- ' burst' if s.burst | bool else '' }}
+  {{- ' nts' if s.nts | bool else '' }}
+  {{- ' xleave' if s.xleave | bool else '' }}
+  {{- ' presend ' ~ s.presend if s.presend is not none else '' }}
+  {{- ' minpoll ' ~ s.minpoll }}
+  {{- ' maxpoll ' ~ s.maxpoll }}
+  {{- ' maxsources ' ~ s.maxsources if s.maxsources | default(none) is not none else '' }}
+  {{- ' prefer' if s.prefer | default(false) | bool else '' }}
+  {{- ' ' ~ s.options if s.options | default('') else '' }}
+{%- endmacro %}
+
+{%- if timesync.common.clock_sources.pool is defined
+       and timesync.common.clock_sources.pool is not none %}
   {% for i in timesync.common.clock_sources.pool %}
-pool {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.common.burst }}{{ ' xleave' if timesync.chrony.config.xleave }} minpoll {{ timesync.common.minpoll }} maxpoll {{ timesync.common.maxpoll }}
+    {{- source_line('pool', i) }}
   {% endfor %}
 {% endif %}
-{% if timesync.common.clock_sources.servers is not none %}
+
+{%- if timesync.common.clock_sources.servers is defined
+       and timesync.common.clock_sources.servers is not none %}
   {% for i in timesync.common.clock_sources.servers %}
-server {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.common.burst }}{{ ' xleave' if timesync.chrony.config.xleave }} minpoll {{ timesync.common.minpoll }} maxpoll {{ timesync.common.maxpoll }}
+    {{- source_line('server', i) }}
   {% endfor %}
 {% endif %}

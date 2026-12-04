@@ -5,84 +5,262 @@ argument_specs:
     short_description: Install and configure an NTP daemon
     description: >
       Installs and configures either chrony or ntpsec as the system's NTP
-      daemon.
+      daemon from a single implementation-independent variable structure.
     options:
       timesync:
         description: timesync configuration
         type: dict
+        default: {}
         options:
           server_implementation:
-            description: NTP daemon to install and configure.
+            description: >
+              NTP implementation to install and configure. Selects the task
+              file of the same name.
             type: str
-            choices: [chrony, ntpsec]
+            default: chrony
+            choices:
+              - chrony
+              - ntpsec
           common:
-            description: Settings shared by both implementations.
+            description: >
+              Settings applied regardless of the chosen implementation.
             type: dict
+            default: {}
             options:
               clock_sources:
                 description: Upstream time sources.
                 type: dict
+                default: {}
                 options:
-                  pool:
-                    description: Pool hostnames, null for none.
-                    type: list
-                    elements: str
+                  # Per-source options have no default, so an absent key
+                  # falls back to the role-wide setting.
                   servers:
-                    description: Server hostnames, null for none.
-                    type: list
-                    elements: str
-              minpoll:
-                description: Minimum poll interval, as a power of 2 seconds.
-                type: int
-              maxpoll:
-                description: Maximum poll interval, as a power of 2 seconds.
-                type: int
-              iburst:
-                description: Send a burst of requests on startup.
-                type: bool
-              burst:
-                description: Send a burst of requests on each poll.
-                type: bool
-          chrony:
-            description: chrony specific settings.
-            type: dict
-            options:
-              validate:
-                description: >
-                  Command validating chrony config files, run unconfined
-                  via aa-exec if available.
-                type: str
-              config:
-                description: chrony configuration.
-                type: dict
-                options:
-                  hwtimestamp:
-                    description: Interfaces to enable hardware timestamping on.
+                    description: >
+                      Hostnames of individual NTP servers, each configured
+                      with the server directive.
                     type: list
                     elements: dict
+                    default: []
+                    options: &clock_source_options
+                      address:
+                        description: Hostname or IP address of the source.
+                        type: str
+                        required: true
+                      minpoll:
+                        description: >
+                          Overrides timesync.common.defaults.minpoll for this
+                          source.
+                        type: int
+                      maxpoll:
+                        description: >
+                          Overrides timesync.common.defaults.maxpoll for this
+                          source.
+                        type: int
+                      iburst:
+                        description: >
+                          Overrides timesync.common.defaults.iburst for this
+                          source.
+                        type: bool
+                      burst:
+                        description: >
+                          Overrides timesync.common.defaults.burst for this
+                          source.
+                        type: bool
+                      nts:
+                        description: >
+                          Overrides timesync.common.defaults.nts for this
+                          source.
+                        type: bool
+                      xleave:
+                        description: >
+                          Overrides timesync.chrony.defaults.xleave for this
+                          source. Note the asymmetry: the role-wide default
+                          lives under chrony because only chrony implements
+                          interleaved mode, while the override sits here so a
+                          source is described in one place. Ignored by ntpsec.
+                        type: bool
+                      presend:
+                        description: >
+                          Overrides timesync.chrony.defaults.presend for this
+                          source, with the same asymmetry as xleave. Set to
+                          null to drop the option for this source alone.
+                          Ignored by ntpsec.
+                        type: int
+                      prefer:
+                        description: >
+                          When true, prefer this source over other selectable
+                          sources that do not set it. Unset by default.
+                        type: bool
+                      options:
+                        description: >
+                          Additional options appended verbatim to the
+                          generated source line, e.g. "noselect" or
+                          "minstratum 3". The syntax is specific to the
+                          configured implementation.
+                        type: str
+                  pool:
+                    description: >
+                      Hostnames resolving to multiple NTP servers, each
+                      configured with the pool directive.
+                    type: list
+                    elements: dict
+                    default:
+                      - address: 0.debian.pool.ntp.org
+                      - address: 1.debian.pool.ntp.org
+                      - address: 2.debian.pool.ntp.org
+                      - address: 3.debian.pool.ntp.org
+                    options:
+                      <<: *clock_source_options
+                      maxsources:
+                        description: >
+                          Overrides timesync.chrony.defaults.maxsources for
+                          this pool. chrony's own default is 4 and its
+                          maximum is 16. Accepted only on a pool entry, since
+                          a server directive is a single source and chrony
+                          ignores the option there. Ignored by ntpsec.
+                        type: int
+              defaults:
+                description: >
+                  Fallbacks for the implementation-independent source options.
+                  Each is used by any clock source that does not set the same
+                  key itself, so these describe generated source lines rather
+                  than the config file.
+                type: dict
+                default: {}
+                options:
+                  minpoll:
+                    description: >
+                      Minimum polling interval, as a power of 2 seconds.
+                    type: int
+                    default: 6
+                  maxpoll:
+                    description: >
+                      Maximum polling interval, as a power of 2 seconds.
+                    type: int
+                    default: 10
+                  iburst:
+                    description: >
+                      When true, send a burst of requests at startup to speed
+                      up the initial synchronisation.
+                    type: bool
+                    default: true
+                  burst:
+                    description: >
+                      When true, send a burst of requests on each poll when
+                      the source is reachable.
+                    type: bool
+                    default: true
+                  nts:
+                    description: >
+                      When true, authenticate sources with Network Time
+                      Security. Defaults to false because the default sources
+                      are the Debian pool, which does not offer NTS; enable it
+                      per source, or here for a group whose sources all
+                      support it.
+                    type: bool
+                    default: false
+          chrony:
+            description: Settings specific to chrony.
+            type: dict
+            default: {}
+            options:
+              conf:
+                description: Directives written to the chrony config.
+                type: dict
+                default: {}
+                options:
+                  dhcp_source:
+                    description: >
+                      When true, also use the NTP sources supplied by DHCP
+                      from /run/chrony-dhcp.
+                    type: bool
+                    default: true
+                  minsources:
+                    description: >
+                      Minimum number of selectable sources that must agree
+                      before the local clock is updated. chrony's own default
+                      is 1, which lets a single source steer the clock. Set
+                      to null to omit the directive.
+                    type: int
+                    default: 2
+                  hwtimestamp:
+                    description: >
+                      Interfaces on which to enable hardware timestamping.
+                    type: list
+                    elements: dict
+                    default: []
                     options:
                       interface:
-                        description: Interface name, or "*" for all.
+                        description: >
+                          Interface name, or * for all interfaces that
+                          support it.
                         type: str
                         required: true
                       options:
                         description: >
-                          Extra hwtimestamp options, see chrony.conf(5).
+                          Additional options appended to the hwtimestamp
+                          directive, e.g. "rxfilter all".
                         type: str
-                  xleave:
-                    description: Enable interleaved mode on all sources.
-                    type: bool
-          ntpsec:
-            description: ntpsec specific settings.
-            type: dict
-            options:
-              config:
-                description: ntpsec configuration.
+              defaults:
+                description: >
+                  Fallbacks for chrony-only source options. Each is used by
+                  any clock source that does not set the same key itself, so
+                  these describe generated source lines rather than the
+                  config file the way the conf options do.
                 type: dict
+                default: {}
+                options:
+                  maxsources:
+                    description: >
+                      Desired number of sources to take from each pool.
+                      Merged into pool source lines only; server lines are a
+                      single source, so it is ignored there. chrony's own
+                      default is 4 and its maximum is 16. Set to null to
+                      leave chrony's default in place.
+                    type: int
+                    default: 1
+                  presend:
+                    description: >
+                      Smallest polling interval, as a power of 2 seconds, for
+                      which extra NTP packets are sent shortly before the
+                      actual measurement, to keep the ARP/neighbour cache
+                      entries warm. A value of 6 (64 seconds) matches the
+                      Linux gc_stale_time default of 60 seconds. Unset by
+                      default, which omits the option.
+                    type: int
+                  xleave:
+                    description: >
+                      When true, enable interleaved mode on sources, for more
+                      accurate transmit timestamps.
+                    type: bool
+                    default: true
+              validate:
+                description: >
+                  Command that checks a generated config file before it is
+                  installed, with %s replaced by the path of the candidate
+                  file. The default runs chronyd unconfined via aa-exec when
+                  available, because its AppArmor profile denies reading the
+                  candidate below ~/.ansible/tmp. Set to null to install the
+                  templates unvalidated.
+                type: str
+                default: >-
+                  sh -c 'if [ -x /usr/bin/aa-exec ];
+                  then set -- aa-exec -p unconfined -- "$@"; fi;
+                  exec "$@"' sh chronyd -p -f %s
+          ntpsec:
+            description: Settings specific to ntpsec.
+            type: dict
+            default: {}
+            options:
+              conf:
+                description: Directives written to the ntpsec config.
+                type: dict
+                default: {}
                 options:
                   restrict:
                     description: >
-                      Addresses granted unrestricted access in addition to
-                      the default restrict line.
+                      Hosts and networks granted closer access than the
+                      default restriction.
                     type: list
                     elements: str
+                    default: []

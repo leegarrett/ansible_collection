@@ -9,9 +9,11 @@
 - name: Configure ntpsec
   become: true
   ansible.builtin.template:
-    src: etc/ntpsec/ntp.conf.j2
-    dest: /etc/ntpsec/ntp.conf
+    src: "{{ item }}.j2"
+    dest: "/{{ item }}"
     mode: "0644"
+  loop:
+    - etc/ntpsec/ntp.conf
   notify: Restart ntpsec
 
 - name: Enable and start ntpsec

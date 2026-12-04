@@ -34,16 +34,37 @@ tos minclock 4 minsane 3
 # pool.ntp.org maps to about 1000 low-stratum NTP servers.  Your server will
 # pick a different set every time it starts up.  Please consider joining the
 # pool: <https://www.pool.ntp.org/join.html>
-{% if timesync.common.clock_sources.pool is not none %}
+{% set source_defaults = {
+     'minpoll': timesync.common.defaults.minpoll,
+     'maxpoll': timesync.common.defaults.maxpoll,
+     'iburst': timesync.common.defaults.iburst,
+     'burst': timesync.common.defaults.burst,
+     'nts': timesync.common.defaults.nts,
+   } %}
+{# Kept parallel to the chrony sources template. The per-source xleave and
+   presend keys have no ntpsec equivalent, so they are absent from the
+   defaults above and silently ignored if a source sets them. #}
+{% macro source_line(directive, source) -%}
+{% set s = source_defaults | combine(source) -%}
+{{ directive }} {{ s.address }}
+  {{- ' iburst' if s.iburst | bool else '' }}
+  {{- ' burst' if s.burst | bool else '' }}
+  {{- ' nts' if s.nts | bool else '' }}
+  {{- ' minpoll ' ~ s.minpoll }}
+  {{- ' maxpoll ' ~ s.maxpoll }}
+  {{- ' prefer' if s.prefer | default(false) | bool else '' }}
+  {{- ' ' ~ s.options if s.options | default('') else '' }}
+{%- endmacro %}
+{% if timesync.common.clock_sources.pool is defined and timesync.common.clock_sources.pool is not none %}
   {% for i in timesync.common.clock_sources.pool %}
-pool {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.common.burst }} minpoll {{ timesync.common.minpoll }} maxpoll {{ timesync.common.maxpoll }}
+    {{- source_line('pool', i) }}
   {% endfor %}
-{% endif %}
-{% if timesync.common.clock_sources.servers is not none %}
+{% endif%}
+{% if timesync.common.clock_sources.servers is defined and timesync.common.clock_sources.servers is not none %}
   {% for i in timesync.common.clock_sources.servers %}
-server {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.common.burst }} minpoll {{ timesync.common.minpoll }} maxpoll {{ timesync.common.maxpoll }}
+    {{- source_line('server', i) }}
   {% endfor %}
-{% endif %}
+{% endif%}
 
 # Access control configuration; see /usr/share/doc/ntpsec-doc/html/accopt.html
 # for details.
@@ -56,6 +77,6 @@ server {{ i }}{{ ' iburst' if timesync.common.iburst }}{{ ' burst' if timesync.c
 restrict default kod nomodify noquery limited
 
 # Local users may interrogate the ntp server more closely.
-{% for i in timesync.ntpsec.config.restrict %}
+{% for i in timesync.ntpsec.conf.restrict %}
 restrict {{ i }}
 {% endfor %}
