@@ -4,7 +4,7 @@
   become: true
   ansible.builtin.stat:
     path: /var/lib/kubelet/pki/kubelet-server-current.pem
-  register: _kubelet_serving_cert
+  register: _kubernetes_kubelet_serving_cert
 
 # kube-controller-manager auto-approves only client CSRs; serving CSRs stay
 # pending until approved. It also garbage-collects approved CSRs after an
@@ -15,15 +15,15 @@
     _user: "system:node:{{ ansible_facts.hostname }}"
   when:
     - not ansible_check_mode
-    - not _kubelet_serving_cert.stat.exists | d(false)
+    - not _kubernetes_kubelet_serving_cert.stat.exists | d(false)
   block:
     - name: Wait for this node's pending kubelet serving CSR
       delegate_to: "{{ kubernetes.controlplane }}"
       kubernetes.core.k8s_info:
         api_version: certificates.k8s.io/v1
         kind: CertificateSigningRequest
-      register: _csrs
-      until: _csrs.resources | d([])
+      register: _kubernetes_csrs
+      until: _kubernetes_csrs.resources | d([])
         | selectattr('spec.signerName', 'eq', _signer)
         | selectattr('spec.username', 'eq', _user)
         | rejectattr('status.conditions', 'defined')
@@ -36,7 +36,7 @@
       ansible.builtin.command:
         cmd: kubectl certificate approve {{ item }}
       changed_when: true
-      loop: "{{ _csrs.resources | d([])
+      loop: "{{ _kubernetes_csrs.resources | d([])
         | selectattr('spec.signerName', 'eq', _signer)
         | selectattr('spec.username', 'eq', _user)
         | rejectattr('status.conditions', 'defined')

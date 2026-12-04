@@ -3,7 +3,7 @@
 - name: Check if kubeadm exists
   ansible.builtin.stat:
     path: /usr/bin/kubeadm
-  register: stat_result
+  register: _kubernetes_stat_result
 
 - name: Run kubeadm reset
   ansible.builtin.command: /usr/bin/kubeadm reset -f
@@ -11,7 +11,7 @@
   changed_when: true
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
-  when: stat_result.stat.executable | d(false)
+  when: _kubernetes_stat_result.stat.executable | d(false)
 
 - name: Remove all kubernetes packages
   become: true

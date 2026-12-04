@@ -18,7 +18,7 @@ firewalld:
     FlushAllOnReload: true
     RFC3964_IPv4: true
 
-__firewalld:
+_firewalld:
   # firewalld.conf defaults per release; the keys are the supported releases
   release_defaults:
     bookworm:

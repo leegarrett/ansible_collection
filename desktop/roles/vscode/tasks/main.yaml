@@ -51,7 +51,7 @@
 
 - name: Get installed Visual Studio Code extensions
   ansible.builtin.command: code --list-extensions
-  register: installed_extensions
+  register: _vscode_installed_extensions
   changed_when: false
   check_mode: false
 
@@ -59,7 +59,8 @@
   ansible.builtin.command: code --install-extension {{ item }}
   loop: >-
     {{ vscode.extensions
-       | ansible.builtin.difference(installed_extensions.stdout_lines) }}
+       | ansible.builtin.difference(
+         _vscode_installed_extensions.stdout_lines) }}
   changed_when: true
   loop_control:
     label: "Installing {{ item }}"
@@ -67,7 +68,7 @@
 - name: Remove unwanted Visual Studio Code extensions
   ansible.builtin.command: code --uninstall-extension {{ item }}
   loop: >-
-    {{ installed_extensions.stdout_lines
+    {{ _vscode_installed_extensions.stdout_lines
        | ansible.builtin.difference(vscode.extensions) }}
   changed_when: true
   loop_control:

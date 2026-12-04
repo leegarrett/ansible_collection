@@ -9,7 +9,7 @@ flatpak:
     - flatpak
   installed_runtimes: []
 
-__flatpak:
+_flatpak:
   gui_packages:
     gnome:
       - gnome-software-plugin-flatpak

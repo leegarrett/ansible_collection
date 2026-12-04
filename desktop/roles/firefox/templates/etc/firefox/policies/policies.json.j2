@@ -9,7 +9,7 @@
         "installation_mode": "blocked"
   {% else %}
         "installation_mode": {{ mode | to_json }},
-        "install_url": {{ (__firefox.amo_download_url ~ ext.slug ~ '/latest.xpi')
+        "install_url": {{ (_firefox.amo_download_url ~ ext.slug ~ '/latest.xpi')
                           | to_json }}
   {% endif %}
       }{{ ',' if not loop.last }}

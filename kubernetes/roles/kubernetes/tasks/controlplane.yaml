@@ -3,12 +3,12 @@
   become: true
   ansible.builtin.stat:
     path: /etc/kubernetes/controller-manager.conf
-  register: stat_result
+  register: _kubernetes_stat_result
 
 - name: Check if kubeadm-config is already written
   ansible.builtin.stat:
     path: /etc/kubernetes/kubeadm-config.yaml
-  register: _kubeadm_config_file
+  register: _kubernetes_kubeadm_config_file
 
 
 # The subnets have to come from a config file, "kubeadm init" has no flag for
@@ -22,7 +22,7 @@
     group: root
     mode: "0644"
   # only write it once; after initialization it's just a reference.
-  when: not _kubeadm_config_file.stat.exists
+  when: not _kubernetes_kubeadm_config_file.stat.exists
 
 # "kubeadm init" itself talks to the new apiserver through the endpoint.
 - name: Point the control plane endpoint at this node
@@ -36,7 +36,7 @@
     --config=/etc/kubernetes/kubeadm-config.yaml
     --skip-phases=addon/kube-proxy
   changed_when: true
-  when: "not stat_result.stat.isreg|d(false)"
+  when: "not _kubernetes_stat_result.stat.isreg|d(false)"
 
 # Setup ~/.kube/config for next task
 - name: Install kubectl

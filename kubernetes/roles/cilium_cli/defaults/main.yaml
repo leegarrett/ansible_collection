@@ -17,4 +17,5 @@ _cilium:
   tarball_url: >-
     {{ _cilium.releases_url }}/v{{ cilium_cli.version }}/{{ _cilium.tarball }}
   install_needed: >-
-    {{ 'v' ~ cilium_cli.version not in (_cilium_version.stdout | default('')) }}
+    {{ 'v' ~ cilium_cli.version
+       not in (_cilium_cli_version.stdout | default('')) }}

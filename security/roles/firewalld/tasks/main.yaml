@@ -3,11 +3,11 @@
 - name: Check the distribution release is supported
   ansible.builtin.assert:
     that:
-      - ansible_facts.distribution_release in __firewalld.release_defaults
+      - ansible_facts.distribution_release in _firewalld.release_defaults
     fail_msg: >-
       firewalld has no settings for {{ ansible_facts.distribution_release }}.
-      Add them under __firewalld.release_defaults, which currently covers
-      {{ __firewalld.release_defaults.keys() | join(', ') }}.
+      Add them under _firewalld.release_defaults, which currently covers
+      {{ _firewalld.release_defaults.keys() | join(', ') }}.
     quiet: true
 
 - name: Install firewalld
@@ -23,7 +23,7 @@
   ansible.builtin.set_fact:
     firewalld: >-
       {{ firewalld | combine({'conf':
-      __firewalld.release_defaults[ansible_facts.distribution_release]
+      _firewalld.release_defaults[ansible_facts.distribution_release]
       | combine(firewalld.conf, recursive=true)}, recursive=true) }}
 
 - name: Warn when no firewalld configuration tree was found

@@ -10,7 +10,7 @@
       - thinkfan.conf | default({}, true) | length > 0
     fail_msg: >-
       thinkfan.conf is empty. Set it or select one of the profiles:
-      {{ __thinkfan.profiles | list | join(', ') }}.
+      {{ _thinkfan.profiles | list | join(', ') }}.
     quiet: true
 
 # A tpacpi sensor without indices uses every sensor the firmware reports.

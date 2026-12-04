@@ -6,7 +6,7 @@ thinkfan:
   conf: {}
   profiles: []
 
-__thinkfan:
+_thinkfan:
   # A profile mirrors the layout of thinkfan, so the selected ones fold in with
   # a recursive combine. Later profiles win, thinkfan wins over every profile.
   profiles:

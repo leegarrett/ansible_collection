@@ -2,7 +2,7 @@
 - name: Check current cilium-cli version
   ansible.builtin.command:
     cmd: "{{ cilium_cli.install_dir }}/cilium version --client"
-  register: _cilium_version
+  register: _cilium_cli_version
   failed_when: false
   changed_when: false
   check_mode: false
@@ -25,7 +25,7 @@
       become: true
       ansible.builtin.tempfile:
         suffix: ".tar.gz"
-      register: _cilium_tempfile
+      register: _cilium_cli_tempfile
 
     - name: Download, extract, and clean up cilium-cli
       block:
@@ -33,7 +33,7 @@
           become: true
           ansible.builtin.get_url:
             url: "{{ _cilium.tarball_url }}"
-            dest: "{{ _cilium_tempfile.path }}"
+            dest: "{{ _cilium_cli_tempfile.path }}"
             checksum: "sha256:{{ cilium_cli.checksum_sha256 }}"
             owner: root
             group: root
@@ -42,7 +42,7 @@
         - name: Extract cilium-cli
           become: true
           ansible.builtin.unarchive:
-            src: "{{ _cilium_tempfile.path }}"
+            src: "{{ _cilium_cli_tempfile.path }}"
             dest: "{{ cilium_cli.install_dir }}"
             remote_src: true
 
@@ -58,5 +58,5 @@
         - name: Remove cilium-cli tarball
           become: true
           ansible.builtin.file:
-            path: "{{ _cilium_tempfile.path }}"
+            path: "{{ _cilium_cli_tempfile.path }}"
             state: absent

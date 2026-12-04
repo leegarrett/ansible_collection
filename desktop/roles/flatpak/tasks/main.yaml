@@ -5,7 +5,7 @@
   ansible.builtin.apt:
     name: >-
       {{ flatpak.packages
-      + (__flatpak.gui_packages[flatpak.gui] if flatpak.gui else []) }}
+      + (_flatpak.gui_packages[flatpak.gui] if flatpak.gui else []) }}
   register: _flatpak_apt
 
 - name: Add flatpak remotes

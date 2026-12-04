@@ -10,10 +10,10 @@
 - name: Check if already joined to control plane
   ansible.builtin.stat:
     path: /etc/kubernetes/pki/ca.crt
-  register: stat_result
+  register: _kubernetes_stat_result
 
 - name: Join the cluster unless already joined
-  when: "not stat_result.stat.isreg|d(false)"
+  when: "not _kubernetes_stat_result.stat.isreg|d(false)"
   become: true
   block:
     # kubeadm uses controlplane_endpoint for everything after discovery, so
@@ -30,7 +30,7 @@
         kubeadm init phase upload-certs --upload-certs
         --config=/etc/kubernetes/kubeadm-config.yaml
       changed_when: true
-      register: upload_certs
+      register: _kubernetes_upload_certs
 
     - name: Fetch token from kubernetes control plane
       delegate_to: "{{ kubernetes.controlplane }}"
@@ -38,7 +38,7 @@
         kubeadm token create --print-join-command --ttl 5m
         --description "created by ansible"
       changed_when: true
-      register: join_cmd
+      register: _kubernetes_join_cmd
 
     # "kubeadm join" rejects --config alongside the flags that
     # --print-join-command emits, so the file has to carry them too. This
@@ -46,14 +46,14 @@
     - name: Write the kubeadm join config
       become: true
       vars:
-        _join_endpoint: "{{ join_cmd.stdout
+        _join_endpoint: "{{ _kubernetes_join_cmd.stdout
           | regex_search('kubeadm join\\s+(\\S+)', '\\1') | first }}"
-        _join_token: "{{ join_cmd.stdout
+        _join_token: "{{ _kubernetes_join_cmd.stdout
           | regex_search('--token\\s+(\\S+)', '\\1') | first }}"
-        _join_ca_hash: "{{ join_cmd.stdout
+        _join_ca_hash: "{{ _kubernetes_join_cmd.stdout
           | regex_search('--discovery-token-ca-cert-hash\\s+(\\S+)', '\\1')
           | first }}"
-        _join_cert_key: "{{ upload_certs.stdout_lines | last }}"
+        _join_cert_key: "{{ _kubernetes_upload_certs.stdout_lines | last }}"
       ansible.builtin.template:
         src: etc/kubernetes/kubeadm-join-config.yaml.j2
         dest: /etc/kubernetes/kubeadm-join-config.yaml
@@ -67,7 +67,7 @@
       ansible.builtin.command:
         cmd: kubeadm join --config=/etc/kubernetes/kubeadm-join-config.yaml
       changed_when: true
-      register: join_result
+      register: _kubernetes_join_result
 
 # Only now, since "kubeadm join" above still had to reach the existing
 # control plane through the endpoint.

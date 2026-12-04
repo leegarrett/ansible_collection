@@ -8,7 +8,7 @@ sshd:
   host_key_types:
   profiles:
 
-__sshd:
+_sshd:
   # A profile mirrors the layout of sshd itself, so the selected ones fold in
   # with a plain recursive combine. Later entries of sshd.profiles win over
   # earlier ones, and sshd wins over every profile.

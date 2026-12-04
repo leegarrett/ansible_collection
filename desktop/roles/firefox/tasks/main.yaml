@@ -7,7 +7,7 @@
       {{ (_firefox_selected + [_firefox_set]) | combine(recursive=true) }}
   vars:
     _firefox_selected: >-
-      {{ firefox.presets | map('extract', __firefox.presets) | list }}
+      {{ firefox.presets | map('extract', _firefox.presets) | list }}
     _firefox_set: >-
       {{ firefox | dict2items | rejectattr('value', 'none') | items2dict }}
   when: firefox.presets | length > 0

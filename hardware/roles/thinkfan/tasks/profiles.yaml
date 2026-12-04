@@ -7,11 +7,11 @@
     fail_msg: >-
       thinkfan.profiles lists unknown profiles:
       {{ _thinkfan_unknown | join(', ') }}.
-      Available profiles: {{ __thinkfan.profiles | list | join(', ') }}.
+      Available profiles: {{ _thinkfan.profiles | list | join(', ') }}.
     quiet: true
   vars:
     _thinkfan_unknown: >-
-      {{ thinkfan.profiles | difference(__thinkfan.profiles | list) }}
+      {{ thinkfan.profiles | difference(_thinkfan.profiles | list) }}
 
 # Null keys are dropped from thinkfan first so they don't blank out a profile.
 - name: Fold the selected profiles into the thinkfan configuration
@@ -20,6 +20,6 @@
                   | combine(recursive=true) }}"
   vars:
     _thinkfan_selected: "{{ thinkfan.profiles
-                            | map('extract', __thinkfan.profiles) | list }}"
+                            | map('extract', _thinkfan.profiles) | list }}"
     _thinkfan_set: "{{ thinkfan | dict2items | rejectattr('value', 'none')
                        | items2dict }}"
