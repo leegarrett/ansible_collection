@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
 locales:
-  enabled: []
+  enabled:
+    - en_US.UTF-8 UTF-8
