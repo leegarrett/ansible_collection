@@ -86,6 +86,22 @@ argument_specs:
               installed but not listed here are removed.
             elements: str
             type: list
+          presets:
+            default:
+              - privacy
+            description:
+              - >
+                Canned sets of settings to fold into the rest of vscode,
+                applied in the listed order. A preset carries the same keys
+                as vscode itself. Later presets win over earlier ones, and
+                whatever vscode sets explicitly wins over all presets.
+                Listing an unknown preset is an error.
+              - >
+                privacy - telemetry, feedback, experiments, online natural
+                language search and npm package lookups off, plus the
+                telemetry and experiment switches of common extensions.
+            elements: str
+            type: list
           settings:
             description: >
               Dictionary of Visual Studio Code user settings that will be

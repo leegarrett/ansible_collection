@@ -1,5 +1,27 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
+- name: Reject unknown Visual Studio Code presets
+  ansible.builtin.assert:
+    that:
+      - vscode.presets | difference(_vscode.presets | list) | length == 0
+    fail_msg: >-
+      vscode.presets lists unknown presets:
+      {{ vscode.presets | difference(_vscode.presets | list) | join(', ') }}.
+      Available presets: {{ _vscode.presets | list | join(', ') }}.
+    quiet: true
+
+# Null keys of vscode are dropped so they don't blank out a preset.
+- name: Fold the selected presets into the vscode configuration
+  ansible.builtin.set_fact:  # noqa: jinja[invalid]
+    vscode: >-
+      {{ (_vscode_selected + [_vscode_set]) | combine(recursive=true) }}
+  vars:
+    _vscode_selected: >-
+      {{ vscode.presets | map('extract', _vscode.presets) | list }}
+    _vscode_set: >-
+      {{ vscode | dict2items | rejectattr('value', 'none') | items2dict }}
+  when: vscode.presets | length > 0
+
 - name: Visual Studio Code pre-flight checks
   ansible.builtin.assert:
     that:
