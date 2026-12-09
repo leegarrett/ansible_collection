@@ -14,5 +14,7 @@ tags:
   - http
   - proxy
   - infrastructure
+dependencies:
+  community.docker: '>=3.6.0'
 repository: https://github.com/leegarrett/ansible_collection/
 issues: https://github.com/leegarrett/ansible_collection/issues

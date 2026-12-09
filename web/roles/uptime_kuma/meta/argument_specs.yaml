@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+argument_specs:
+  main:
+    short_description: Run Uptime Kuma in docker compose
+    description: >
+      Deploys Uptime Kuma (v2) as a docker compose project. The database
+      backend is chosen in the setup wizard and stored in
+      <project_src>/data/db-config.json, next to the embedded MariaDB or
+      sqlite files. Monitors, status pages and settings live in the database
+      and are managed in the web UI. The container uses
+      the host network and listens on 127.0.0.1:3001; put a reverse proxy in
+      front of it.
+    options:
+      uptime_kuma:
+        description: uptime_kuma configuration
+        type: dict
+        default: {}
+        options:
+          docker:
+            description: docker compose project
+            type: dict
+            options:
+              compose:
+                description: >
+                  Contents of compose.yaml. For the environment variables, see
+                  https://github.com/louislam/uptime-kuma/wiki/Environment-Variables.
+                type: dict
+              project_src:
+                description: Project directory on the node.
+                type: path

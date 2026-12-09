@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+- name: Create uptime_kuma project directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ uptime_kuma.docker.project_src }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Write uptime_kuma docker compose file
+  become: true
+  ansible.builtin.copy:
+    content: |
+      {{ uptime_kuma.docker.compose | to_nice_yaml(indent=2) }}
+    dest: "{{ uptime_kuma.docker.project_src }}/compose.yaml"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Pull and start uptime_kuma
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ uptime_kuma.docker.project_src }}"
+    state: present
+  when: not ansible_check_mode
