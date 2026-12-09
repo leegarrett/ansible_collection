@@ -10,4 +10,4 @@
     cmd: >-
       update-desktop-database
       {{ ansible_facts['user_dir'] }}/.local/share/applications
-  changed_when: false
+  changed_when: true
