@@ -11,3 +11,13 @@
       update-desktop-database
       {{ ansible_facts['user_dir'] }}/.local/share/applications
   changed_when: true
+
+# GLib caches the system dir's search index with the override masked out and
+# only rebuilds it when that dir changes.
+- name: Touch the system Visual Studio Code desktop entry
+  become: true
+  ansible.builtin.file:
+    path: "{{ _vscode.desktop_entry_path }}"
+    state: touch
+    mode: '0644'
+  when: _vscode_system_desktop.stat.exists

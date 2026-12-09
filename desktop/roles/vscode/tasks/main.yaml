@@ -144,4 +144,9 @@
          ~ '/.local/share/applications/com.microsoft.VSCode.desktop' }}
     state: absent
   when: vscode.ssh_agent_forwarding
-  notify: Update desktop database
+  notify:
+    - Update desktop database
+    - Touch the system Visual Studio Code desktop entry
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
